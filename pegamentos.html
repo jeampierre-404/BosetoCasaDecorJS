@@ -1,0 +1,384 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>CASA DECOR J.S - Pegamentos</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <link rel="icon" type="image/png" href="imagenes/logo.jpg" /> 
+    <link rel="stylesheet" type="text/css" href="css/estilo_decor.css" title="miEstilo" media="all" />
+    <link href="css/bootstrap-3.3.4.css" rel="stylesheet" type="text/css">
+    <style>
+        /* Estilos específicos para la tabla comparativa */
+        .tabla-comparativa th {
+            background-color: #122A51;
+            color: white;
+            text-align: center;
+        }
+        .tabla-comparativa td {
+            text-align: center;
+            vertical-align: middle !important;
+        }
+        .check-ok { color: green; font-weight: bold; }
+        .check-no { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+      <div style="display: inline-block; vertical-align: middle; margin-right: 15px;">
+        <img src="imagenes/logo.jpg" alt="Logo" style="height: 100px; width: auto; background-color: white; border-radius: 10px; padding: 5px;">
+      </div>
+
+      <div style="display: inline-block; vertical-align: middle; text-align: left;">
+          <h1 style="margin: 0; font-size: 3.5em; text-shadow: 2px 2px 4px #000;">CASA DECOR J.S</h1>
+          <p style="margin: 0; color: #FF8C00; font-weight: bold; font-size: 1.2em;">Expertos en Cerámicos, Porcelanatos y Acabados</p>
+      </div>
+  </div>
+  
+  <div id="carouselDecor" class="carousel slide" data-ride="carousel">
+    <ol class="carousel-indicators">
+      <li data-target="#carouselDecor" data-slide-to="0" class="active"></li>
+      <li data-target="#carouselDecor" data-slide-to="1"></li>
+      <li data-target="#carouselDecor" data-slide-to="2"></li>
+    </ol>
+    <div class="carousel-inner" role="listbox">
+      <div class="item active">
+        <img src="imagenes/sala_moderna.jpg" alt="Sala Moderna" class="center-block" style="width: 100%; height: 450px; object-fit: cover; object-position: bottom center !important;">
+      </div>
+      <div class="item">
+        <img src="imagenes/bano.jpg" alt="Baño" class="center-block" style="width: 100%; height: 450px; object-fit: cover; object-position: bottom center !important;">
+      </div>
+      <div class="item">
+        <img src="imagenes/cocina.jpg" alt="Cocina" class="center-block" style="width: 100%; height: 450px; object-fit: cover; object-position: center center !important;">
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="navbar navbar-default"> 
+   <div class="navbar-header">
+     <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#menuPrincipal"><span class="sr-only">Navegación</span></button>
+     <a class="navbar-brand" href="index.html"><span class="glyphicon glyphicon-home"></span></a>
+   </div>
+  <div class="collapse navbar-collapse" id="menuPrincipal">
+    <ul class="nav navbar-nav"> 
+      <li><a href="index.html"><b>INICIO</b></a></li>
+      <li class="dropdown active"> <a href="#" class="dropdown-toggle" data-toggle="dropdown"><b><span class="glyphicon glyphicon-th-large"></span> PRODUCTOS</b><span class="caret"></span></a>
+        <ul class="dropdown-menu">
+          <li><a href='porcelanatos.html'>Porcelanatos</a></li>
+          <li><a href='ceramicos.html'>Cerámicos</a></li>
+          <li role="separator" class="divider"></li>
+          <li><a href='pegamentos.html'>Pegamentos</a></li>
+          <li><a href='fraguas_crucetas.html'>Fraguas y Crucetas</a></li>
+        </ul>
+      </li>
+      <li><a href="pedidos.html"><b><span class="glyphicon glyphicon-shopping-cart"></span>Mis cotizaciones</b></a></li>
+      <li><a href="cotizaciones.html" onclick="verificarAcceso(event)"><b><span class="glyphicon glyphicon-edit"></span> COTIZAR</b></a></li>
+      <li class="dropdown" style="float: right; border-left: 1px solid #e7e7e7;">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" style="color: #FF8C00; font-weight: bold;">
+              <span class="glyphicon glyphicon-user"></span> 
+              <span id="lblUsuarioActivo">Cuenta</span> 
+              <span class="caret"></span>
+          </a>
+          <ul class="dropdown-menu">
+              <li id="opcionLogin"><a href="login.html">Iniciar Sesión</a></li>
+              <li id="opcionLogout" style="display:none;"><a href="#" onclick="cerrarSesion()"><span class="glyphicon glyphicon-off"></span> Cerrar Sesión</a></li>
+          </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container main-container"> 
+  
+  <div class="row"> 
+    <div class="col-md-12">
+      <section>
+        <div class="text-center">
+            <h2 style="color: #122A51; text-transform: uppercase;">Catálogo de Pegamentos</h2>
+            <p>Asegura tu inversión con la mejor adherencia. <br><strong>Precios por saco de 25kg.</strong></p>
+        </div>
+        <hr class="divider-style">
+        
+        <div class="row" style="margin-bottom: 30px;">
+          <div class="col-md-12">
+            <div class="panel panel-primary" style="border: none; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+              <div class="panel-heading" style="background-color: #FF8C00; border-color: #FF8C00;">
+                  <h3 class="panel-title"><span class="glyphicon glyphicon-list-alt"></span> Guía de Elección de Pegamentos</h3>
+              </div>
+              <div class="table-responsive">
+                  <table class="table table-bordered table-striped tabla-comparativa">
+                      <thead>
+                          <tr>
+                              <th>Característica</th>
+                              <th>Gris Interiores</th>
+                              <th>Blanco Flexible</th>
+                              <th>Extra Fuerte (Ext)</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          <tr>
+                              <td style="text-align: left; font-weight: bold;">Cerámicos (Pisos/Pared)</td>
+                              <td><span class="check-ok">✔ Recomendado</span></td>
+                              <td><span class="check-ok">✔ Sí</span></td>
+                              <td><span class="check-ok">✔ Sí</span></td>
+                          </tr>
+                          <tr>
+                              <td style="text-align: left; font-weight: bold;">Porcelanatos</td>
+                              <td><span class="check-no">✘ No</span></td>
+                              <td><span class="check-ok">✔ Ideal</span></td>
+                              <td><span class="check-ok">✔ Sí</span></td>
+                          </tr>
+                          <tr>
+                              <td style="text-align: left; font-weight: bold;">Exteriores / Fachadas</td>
+                              <td><span class="check-no">✘ No</span></td>
+                              <td><span class="check-no">⚠ Solo bajo techo</span></td>
+                              <td><span class="check-ok">✔ Excelente</span></td>
+                          </tr>
+                          <tr>
+                              <td style="text-align: left; font-weight: bold;">Sobre piso existente</td>
+                              <td><span class="check-no">✘ No</span></td>
+                              <td><span class="check-ok">✔ Sí</span></td>
+                              <td><span class="check-ok">✔ Sí</span></td>
+                          </tr>
+                          <tr>
+                            <td style="text-align: left; font-weight: bold;">Piscinas / Humedad</td>
+                            <td><span class="check-no">✘ No</span></td>
+                            <td><span class="check-no">✘ No</span></td>
+                            <td><span class="check-ok">✔ Impermeable</span></td>
+                        </tr>
+                      </tbody>
+                  </table>
+              </div>
+              <div class="panel-footer text-center text-muted">
+                  * El rendimiento aproximado por saco es de 3 a 4 m² dependiendo de la nivelación del piso.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row fila-productos">
+            
+            <div class="col-md-4 col-sm-6 card-producto">
+                <div class="thumbnail">
+                    <img src="imagenes/pegamento_gris_basico.png" alt="Pegamento Gris" class="img-responsive" style="height: 220px; object-fit: contain; width: 100%;">
+                    <div class="caption text-center">
+                        <h4 style="color: #555;">Pegamento Gris Básico</h4>
+                        <p><span class="label label-default">Para Interiores</span></p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">Ideal para cerámicos de 45x45 sobre cemento pulido.</p>
+                        <h3 style="color: #122A51;">S/ 16.50</h3>
+                        
+                        <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#calculadoraModal" 
+                            data-precio="16.50" 
+                            data-rendimiento="4.00"
+                            data-unidades="1"
+                            data-nombre="Pegamento Gris"
+                            data-tipo="saco"> <span class="glyphicon glyphicon-shopping-cart"></span> Calcular Sacos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6 card-producto">
+                <div class="thumbnail">
+                    <img src="imagenes/pegamento.png" alt="Pegamento Blanco" class="img-responsive" style="height: 220px; object-fit: contain; width: 100%;">
+                    <div class="caption text-center">
+                        <h4 style="color: #555;">Blanco Flexible</h4>
+                        <p><span class="label label-primary">Para Porcelanatos</span></p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">Máxima adherencia y flexibilidad. Color blanco puro.</p>
+                        <h3 style="color: #122A51;">S/ 32.00</h3>
+                        
+                        <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#calculadoraModal" 
+                            data-precio="32.00" 
+                            data-rendimiento="4.00"
+                            data-unidades="1"
+                            data-nombre="Blanco Flexible"
+                            data-tipo="saco"> <span class="glyphicon glyphicon-shopping-cart"></span> Calcular Sacos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6 card-producto">
+                <div class="thumbnail">
+                    <img src="imagenes/chemayolic_extrafuerte.png" alt="Pegamento Extra Fuerte" class="img-responsive" style="height: 220px; object-fit: contain; width: 100%;">
+                    <div class="caption text-center">
+                        <h4 style="color: #555;">Extra Fuerte</h4>
+                        <p><span class="label label-danger">Exteriores / Piscinas</span></p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">Resistente a cambios de temperatura y humedad.</p>
+                        <h3 style="color: #122A51;">S/ 45.90</h3>
+                        
+                        <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#calculadoraModal" 
+                            data-precio="45.90" 
+                            data-rendimiento="4.00"
+                            data-unidades="1"
+                            data-nombre="Extra Fuerte"
+                            data-tipo="saco"> <span class="glyphicon glyphicon-shopping-cart"></span> Calcular Sacos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div> 
+      </section>
+    </div>
+  </div> 
+
+  <hr class="divider-style" style="margin: 40px 0; border-top: 2px solid #eee;">
+
+  <section id="info-bottom">
+      <h3 class="text-center" style="color: #FF8C00; text-transform: uppercase;">Ofertas Relámpago</h3>
+      <br>
+      <div class="row">
+          <div class="col-md-4 col-sm-4">
+              <img src="imagenes/oferta1.png" class="img-responsive center-block" alt="Oferta 1" style="border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">
+          </div>
+          <div class="col-md-4 col-sm-4">
+              <img src="imagenes/oferta2.png" class="img-responsive center-block" alt="Oferta 2" style="border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">
+          </div>
+          <div class="col-md-4 col-sm-4">
+              <img src="imagenes/oferta2.png" class="img-responsive center-block" alt="Oferta 2" style="border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">
+          </div>
+      </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="container-fluid footer-content">
+    <div class="col-md-4">
+      <h4>Contacto</h4>
+      <p>
+        <span class="glyphicon glyphicon-map-marker"></span> Av. Alfonso Ugarte 1020-A<br>
+        <span class="glyphicon glyphicon-earphone"></span> (+51) 936-662-357<br>
+        <span class="glyphicon glyphicon-envelope"></span> ventasalpormayorymenor@casadecorjs.com
+      </p>
+    </div>
+    <div class="col-md-4 text-center">
+      <p>&copy; 2025 CASA DECOR J.S <br> Todos los derechos reservados.</p>
+    </div>
+    <div class="col-md-4 text-right">
+      <p>Síguenos en Redes:</p>
+      <span class="glyphicon glyphicon-thumbs-up"></span> Facebook <br>
+      <span class="glyphicon glyphicon-camera" style="margin-top: 5px;"></span> Instagram <br>
+      <span class="glyphicon glyphicon-music" style="margin-top: 5px;"></span> TikTok
+    </div>
+  </div>
+</footer>
+
+<div class="modal fade" id="calculadoraModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: #122A51; color: white;">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true" style="color: white;">&times;</span></button>
+        <h4 class="modal-title" id="tituloProducto">Calculadora</h4>
+      </div>
+      <div class="modal-body">
+        <form>
+            <div class="form-group">
+                <label style="font-size: 1.2em;">¿Cuántos metros cuadrados (m²) necesitas?</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="inputMetros" placeholder="Ej: 18.5" step="0.01" style="font-size: 1.5em; height: 50px;">
+                    <span class="input-group-addon">m²</span>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-md-6 col-xs-6">
+                    <label>Precio Unitario:</label>
+                    <input type="text" class="form-control" id="showPrecio" readonly>
+                </div>
+                <div class="col-md-6 col-xs-6">
+                    <label>Rendimiento:</label>
+                    <input type="text" class="form-control" id="showRendimiento" readonly>
+                </div>
+            </div>
+            <br>
+            <div class="well" style="background-color: #f9f9f9; border: 1px solid #ddd;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label style="color: #FF8C00;">COSTO TOTAL ESTIMADO:</label>
+                        <input type="text" class="form-control" id="resultPrecio" readonly style="font-weight: bold; font-size: 1.2em; color: #FF8C00;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="color: #122A51;">A LLEVAR:</label>
+                        <input type="text" class="form-control" id="resultCajas" readonly style="font-weight: bold; font-size: 1.2em; color: #122A51;">
+                    </div>
+                </div>
+                <br>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label style="color: #333;">METRAJE TOTAL:</label>
+                        <input type="text" class="form-control" id="resultMetrosReales" readonly style="font-weight: bold; color: #333; background-color: #e6e6e6;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="color: #333;">UNIDADES TOTALES:</label>
+                        <input type="text" class="form-control" id="resultPiezas" readonly style="font-weight: bold; color: #333;">
+                    </div>
+                </div>
+                <p class="help-block text-center" style="margin-top: 15px; font-size: 0.9em; color: #555;">
+                    *El cálculo se redondea al empaque superior para asegurar cobertura.
+                </p>
+            </div>
+        </form>
+      </div>   
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnCalcular" onclick="calcularTotal()">¡Calcular Ahora!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/jquery-1.11.2.min.js"></script>
+<script src="js/bootstrap-3.3.4.js"></script>
+<script src="js/calculadora.js"></script>
+<script src="js/seguridad_session.js"></script>
+<script src="js/chat.js"></script>
+<div id="chat-circle" class="btn btn-raised">
+    <div id="chat-overlay"></div>
+    <span class="glyphicon glyphicon-comment" style="font-size: 24px; color: white; margin-top: 12px;"></span>
+</div>
+
+<div class="chat-box">
+    <div class="chat-box-header">
+        <div class="chat-avatar">
+            <img src="imagenes/logo.jpg" alt="Admin" style="background:white; padding:2px;">
+        </div>
+        <div class="chat-info">
+            <span class="chat-title">Soporte CASA DECOR</span>
+            <span class="chat-status"><span class="status-dot"></span> En línea</span>
+        </div>
+        <span class="chat-box-toggle"><span class="glyphicon glyphicon-remove"></span></span>
+    </div>
+    
+    <div class="chat-box-body" id="chat-box-body">
+        <div class="chat-logs">
+            <div class="chat-msg user">
+                <div class="cm-msg-text">
+                    ¡Hola! 👋 Bienvenido a Casa Decor J.S.<br>
+                    Soy tu asistente virtual. ¿En qué puedo ayudarte hoy?
+                </div>
+            </div>
+            <div class="chat-msg user">
+                <div class="cm-msg-button-container">
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('Quiero cotizar porcelanatos')">Cotizar Porcelanatos</button>
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('¿Dónde están ubicados?')">Ubicación de tienda</button>
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('Quiero hablar con un asesor')">Hablar con un humano</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-input">
+        <form onsubmit="return enviarMensajeEscrito(event)">
+            <input type="text" id="chat-input" placeholder="Escribe tu consulta aquí..." />
+            <button type="submit" class="chat-submit" id="chat-submit">
+                <span class="glyphicon glyphicon-send"></span>
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

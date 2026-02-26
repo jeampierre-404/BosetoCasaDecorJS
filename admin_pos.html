@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punto de Venta | CASA DECOR J.S</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin_style.css">
+    <style>
+        /* Estilos específicos para el POS */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 100px);
+        }
+
+        /* Lado Izquierdo: Productos */
+        .products-area { overflow-y: auto; padding-right: 10px; }
+        
+        .filters { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .filter-btn {
+            background: white; border: 1px solid #ddd; padding: 8px 15px; border-radius: 20px; cursor: pointer; transition: 0.3s; white-space: nowrap;
+        }
+        .filter-btn.active, .filter-btn:hover { background: #122A51; color: white; border-color: #122A51; }
+
+        .products-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px;
+        }
+
+        .product-card {
+            background: white; border-radius: 10px; padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer; transition: transform 0.2s; border: 1px solid transparent; position: relative;
+        }
+        .product-card:hover { transform: translateY(-3px); border-color: #FF8C00; }
+        .product-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+        .product-card h4 { font-size: 13px; margin: 0 0 5px 0; color: #333; height: 35px; overflow: hidden; }
+        .product-card .price { color: #122A51; font-weight: bold; font-size: 15px; }
+        .product-card .tag-rendimiento {
+            position: absolute; top: 10px; right: 10px; background: #FF8C00; color: white; font-size: 10px; padding: 2px 5px; border-radius: 4px;
+        }
+
+        /* Lado Derecho: Ticket */
+        .ticket-area {
+            background: white; border-radius: 15px; padding: 20px; display: flex; flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 100%;
+        }
+        .ticket-header { border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px; }
+        .client-input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px; }
+        
+        .ticket-items { flex-grow: 1; overflow-y: auto; margin-bottom: 15px; }
+        .ticket-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 13px; }
+        .item-info { flex-grow: 1; padding-left: 10px;}
+        .item-info h5 { margin: 0; color: #122A51; font-weight: 600; }
+        .item-info small { color: #888; display: block; }
+        .item-price { font-weight: bold; color: #333; min-width: 60px; text-align: right; }
+        .btn-remove { color: #e74c3c; cursor: pointer; margin-left: 10px; }
+
+        .ticket-summary { background: #f9f9f9; padding: 15px; border-radius: 10px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 24px; font-weight: bold; color: #122A51; margin-top: 10px; border-top: 2px solid #ddd; padding-top: 10px; }
+
+        .btn-pay {
+            background: #27ae60; color: white; border: none; width: 100%; padding: 15px; font-size: 18px;
+            border-radius: 10px; margin-top: 15px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-pay:hover { background: #2ecc71; }
+
+        /* MODALES */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: white; padding: 25px; border-radius: 15px; width: 350px; text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .input-calc {
+            width: 100%; padding: 10px; font-size: 18px; text-align: center; border: 2px solid #122A51;
+            border-radius: 8px; margin: 15px 0; outline: none;
+        }
+        .input-manual {
+            width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;
+        }
+        .form-row { display: flex; gap: 10px; }
+        
+        .calc-info {
+            background: #f0f4f8; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left; font-size: 14px;
+        }
+        .calc-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .btn-modal-confirm { background: #122A51; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        .btn-modal-cancel { background: transparent; border: none; color: #888; margin-top: 10px; cursor: pointer; }
+
+        /* Switch Manual */
+        .manual-switch {
+            display: flex; background: #eee; border-radius: 20px; padding: 3px; margin-bottom: 15px;
+        }
+        .manual-switch button {
+            flex: 1; border: none; background: transparent; padding: 8px; border-radius: 17px; cursor: pointer; font-size: 13px; font-weight: bold; color: #666;
+        }
+        .manual-switch button.active {
+            background: white; color: #122A51; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand-box">
+            <i class="fa-solid fa-house-chimney icon-logo"></i>
+            <h2>CASA DECOR <span class="accent">J.S</span></h2>
+        </div>
+        <div class="user-profile">
+            <div class="avatar-circle">JY</div>
+            <div class="user-info">
+                <p class="welcome-text">Vendedor</p>
+                <h3>Jeampierre Ynga</h3>
+            </div>
+        </div>
+        <nav class="menu">
+            <a href="admin.html" class="menu-item"><i class="fa-solid fa-gauge-high"></i> <span>Mi Oficina</span></a>
+            <a href="admin_pos.html" class="menu-item active"><i class="fa-solid fa-cash-register"></i> <span>Punto de Venta</span></a>
+            <a href="admin_productos.html" class="menu-item"><i class="fa-solid fa-box-open"></i> <span>Inventario</span></a>
+            <a href="admin_cotizaciones.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> <span>Cotizaciones Web</span></a>
+            <div class="divider"></div>
+            <a href="#" class="menu-item logout"><i class="fa-solid fa-power-off"></i> <span>Cerrar Caja</span></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header" style="margin-bottom: 20px;">
+            <div class="greeting-box">
+                <h1>Punto de Venta</h1>
+                <p>Ventas rápidas: Pisos, Baños y Acabados.</p>
+            </div>
+            <div class="actions">
+                <button class="btn-primary-admin" onclick="abrirModalManual()" style="margin-right: 10px; background-color: #2980b9;">
+                    <i class="fa-solid fa-calculator"></i> Venta Manual
+                </button>
+
+                <div style="position: relative; width: 250px;">
+                    <input type="text" id="buscador" placeholder="Buscar..." style="width: 100%; padding: 10px 15px; border-radius: 30px; border: 1px solid #122A51; outline: none;">
+                    <i class="fa-solid fa-search" style="position: absolute; right: 15px; top: 10px; color: #122A51;"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="pos-container">
+            <div class="products-area">
+                <div class="filters">
+                    <button class="filter-btn active" onclick="filtrar('todos', this)">Todos</button>
+                    <button class="filter-btn" onclick="filtrar('m2', this)">Pisos (m²)</button>
+                    <button class="filter-btn" onclick="filtrar('unid', this)">Baños y Otros</button>
+                </div>
+                <div class="products-grid" id="gridProductos"></div>
+            </div>
+
+            <div class="ticket-area">
+                <div class="ticket-header">
+                    <h3><i class="fa-solid fa-cart-shopping"></i> Ticket de Venta</h3>
+                    <p style="font-size: 12px; color: #888;">Fecha: <span id="fechaHoy"></span></p>
+                </div>
+                <input type="text" class="client-input" placeholder="Cliente: Público General">
+                
+                <div class="ticket-items" id="listaCarrito">
+                    <div style="text-align: center; color: #999; margin-top: 50px;">
+                        <i class="fa-solid fa-basket-shopping" style="font-size: 30px;"></i>
+                        <p>Agrega productos</p>
+                    </div>
+                </div>
+
+                <div class="ticket-summary">
+                    <div class="total-row">
+                        <span>TOTAL</span>
+                        <span id="lblTotal">S/ 0.00</span>
+                    </div>
+                </div>
+                <button class="btn-pay" onclick="alert('Funcionalidad de cobro...')">COBRAR</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="modalCalculadora">
+        <div class="modal-box">
+            <h3 style="color:#122A51; margin-top:0;">Calculadora de Pisos</h3>
+            <p id="modalProdNombre" style="color:#FF8C00; font-weight:bold;"></p>
+            
+            <label style="display:block; text-align:left; font-size:12px; color:#666;">Ingrese metros cuadrados (m²):</label>
+            <input type="number" id="inputMetrosModal" class="input-calc" placeholder="Ej: 15.5" oninput="calcularEnModal()">
+            
+            <div class="calc-info">
+                <div class="calc-row">
+                    <span>Rendimiento Caja:</span>
+                    <strong id="modalRendimiento">0.00 m²</strong>
+                </div>
+                <div class="calc-row">
+                    <span>Cajas a llevar:</span>
+                    <strong id="modalCajasResult" style="color:#122A51; font-size:1.2em;">0</strong>
+                </div>
+                <div class="calc-row" style="border-top:1px solid #ddd; margin-top:5px; padding-top:5px;">
+                    <span>Metraje Real (A cobrar):</span>
+                    <strong id="modalMetrajeReal">0.00 m²</strong>
+                </div>
+                <div class="calc-row">
+                    <span>Total Item:</span>
+                    <strong id="modalPrecioTotal" style="color:#FF8C00;">S/ 0.00</strong>
+                </div>
+            </div>
+
+            <button class="btn-modal-confirm" onclick="confirmarAgregarProducto()">Agregar al Ticket</button>
+            <button class="btn-modal-cancel" onclick="cerrarModal('modalCalculadora')">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalManual">
+        <div class="modal-box">
+            <h3 style="color:#122A51; margin-top:0;">Producto Manual</h3>
+            
+            <div class="manual-switch">
+                <button id="btnSwitchM2" class="active" onclick="switchModoManual('m2')">Piso / Caja (m²)</button>
+                <button id="btnSwitchUnd" onclick="switchModoManual('unid')">Por Unidad</button>
+            </div>
+
+            <input type="text" id="manNombre" class="input-manual" placeholder="Nombre del Producto">
+            
+            <div class="form-row">
+                <div style="width: 50%;" id="divManRendimiento">
+                    <label style="font-size:11px; display:block; text-align:left;">m² por Caja</label>
+                    <input type="number" id="manRendimiento" class="input-manual" placeholder="1.44" oninput="calcManualLive()">
+                </div>
+                <div style="width: 50%; flex-grow: 1;">
+                    <label style="font-size:11px; display:block; text-align:left;" id="lblManPrecio">Precio por m²</label>
+                    <input type="number" id="manPrecio" class="input-manual" placeholder="S/" oninput="calcManualLive()">
+                </div>
+            </div>
+
+            <label style="display:block; text-align:left; font-size:12px; color:#666;" id="lblManCantidad">Metros que pide el cliente:</label>
+            <input type="number" id="manCantidad" class="input-calc" placeholder="0" oninput="calcManualLive()">
+
+            <div class="calc-info">
+                <div class="calc-row" id="rowManCajas">
+                    <span>Cajas Calculadas:</span>
+                    <strong id="manCajasResult" style="color:#122A51;">0</strong>
+                </div>
+                <div class="calc-row">
+                    <span>Total a Pagar:</span>
+                    <strong id="manTotalResult" style="color:#FF8C00;">S/ 0.00</strong>
+                </div>
+            </div>
+
+            <button class="btn-modal-confirm" onclick="confirmarManual()">Agregar Manualmente</button>
+            <button class="btn-modal-cancel" onclick="cerrarModal('modalManual')">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // === BASE DE DATOS EXACTA + BAÑOS ===
+        const productos = [
+            // Porcelanatos
+            { id: 1, nombre: 'Porcelanato Calacatta Gold', precio: 35.50, unidad: 'm2', rendimiento: 1.44, img: 'imagenes/porcelanato.png' },
+            { id: 2, nombre: 'Porcelanato Gris Veteado', precio: 35.00, unidad: 'm2', rendimiento: 1.44, img: 'imagenes/porcelanato1.png' },
+            { id: 3, nombre: 'Porcelanato Beige Crema', precio: 36.00, unidad: 'm2', rendimiento: 1.44, img: 'imagenes/porcelanato2.png' },
+            
+            // Cerámicos
+            { id: 7, nombre: 'Cerámico Geométrico 45x45', precio: 22.90, unidad: 'm2', rendimiento: 2.08, img: 'imagenes/ceramico.jpg' },
+            { id: 8, nombre: 'Cerámico Marmoleado Gris', precio: 24.50, unidad: 'm2', rendimiento: 2.29, img: 'imagenes/ceramico1.jpeg' },
+
+            // Pegamentos y Materiales (Unidad)
+            { id: 22, nombre: 'Pegamento Gris Básico', precio: 16.50, unidad: 'unid', rendimiento: 1, img: 'imagenes/pegamento_gris_basico.png' },
+            { id: 23, nombre: 'Blanco Flexible', precio: 32.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/pegamento.png' },
+            { id: 24, nombre: 'Extra Fuerte', precio: 45.90, unidad: 'unid', rendimiento: 1, img: 'imagenes/chemayolic_extrafuerte.png' },
+            { id: 26, nombre: 'Crucetas 3mm', precio: 5.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/crucetas.png' },
+
+            // BAÑOS Y SANITARIOS (NUEVO)
+            { id: 101, nombre: 'Inodoro One Piece', precio: 270.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/enchape_de_baño1.png' },
+            { id: 102, nombre: 'Inodoro Orange', precio: 250.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/enchape_de_baño2.png' },
+            { id: 103, nombre: 'Lavatorio Gris', precio: 115.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/enchape_de_baño5.png' },
+            { id: 104, nombre: 'Combo Baño Completo', precio: 450.00, unidad: 'unid', rendimiento: 1, img: 'imagenes/bano.jpg' }
+        ];
+
+        let carrito = [];
+        let prodSeleccionado = null; 
+        let modoManualActual = 'm2'; // Estado del modal manual
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarProductos(productos);
+            document.getElementById('fechaHoy').innerText = new Date().toLocaleDateString();
+            
+            document.getElementById('buscador').addEventListener('keyup', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtrados = productos.filter(p => p.nombre.toLowerCase().includes(term));
+                renderizarProductos(filtrados);
+            });
+        });
+
+        function renderizarProductos(lista) {
+            const grid = document.getElementById('gridProductos');
+            grid.innerHTML = '';
+            lista.forEach(p => {
+                let etiqueta = (p.unidad === 'm2') 
+                    ? `<div class="tag-rendimiento">Caja: ${p.rendimiento}m²</div>` 
+                    : `<div class="tag-rendimiento" style="background:#27ae60;">Unitario</div>`;
+                
+                grid.innerHTML += `
+                    <div class="product-card" onclick="clickProducto(${p.id})">
+                        ${etiqueta}
+                        <img src="${p.img}" alt="${p.nombre}" onerror="this.src='imagenes/logo.jpg'">
+                        <h4>${p.nombre}</h4>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="price">S/ ${p.precio.toFixed(2)}</span>
+                            <small style="color:#888;">x ${p.unidad}</small>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filtrar(tipo, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(tipo === 'todos') renderizarProductos(productos);
+            else renderizarProductos(productos.filter(p => p.unidad === tipo));
+        }
+
+        function clickProducto(id) {
+            prodSeleccionado = productos.find(p => p.id === id);
+            if (prodSeleccionado.unidad === 'm2') {
+                abrirModalCalc();
+            } else {
+                agregarAlCarritoDirecto(prodSeleccionado, 1);
+            }
+        }
+
+        // --- MODAL CALCULADORA NORMAL (PRODUCTOS DB) ---
+        function abrirModalCalc() {
+            document.getElementById('modalCalculadora').style.display = 'flex';
+            document.getElementById('modalProdNombre').innerText = prodSeleccionado.nombre;
+            document.getElementById('modalRendimiento').innerText = prodSeleccionado.rendimiento + " m²";
+            document.getElementById('inputMetrosModal').value = ''; 
+            document.getElementById('inputMetrosModal').focus();
+            calcularEnModal(); 
+        }
+
+        function calcularEnModal() {
+            let inputM2 = parseFloat(document.getElementById('inputMetrosModal').value) || 0;
+            let cajas = Math.ceil(inputM2 / prodSeleccionado.rendimiento);
+            if (inputM2 === 0) cajas = 0;
+            let metrajeReal = cajas * prodSeleccionado.rendimiento;
+            let totalPrecio = metrajeReal * prodSeleccionado.precio;
+
+            document.getElementById('modalCajasResult').innerText = cajas + " Cajas";
+            document.getElementById('modalMetrajeReal').innerText = metrajeReal.toFixed(2) + " m²";
+            document.getElementById('modalPrecioTotal').innerText = "S/ " + totalPrecio.toFixed(2);
+        }
+
+        function confirmarAgregarProducto() {
+            let inputM2 = parseFloat(document.getElementById('inputMetrosModal').value);
+            if (!inputM2 || inputM2 <= 0) return alert("Ingrese metros válidos");
+            let cajas = Math.ceil(inputM2 / prodSeleccionado.rendimiento);
+            agregarAlCarritoCalculado(prodSeleccionado, cajas);
+            cerrarModal('modalCalculadora');
+        }
+
+        // --- LÓGICA MANUAL (MODAL 2) ---
+        function abrirModalManual() {
+            document.getElementById('modalManual').style.display = 'flex';
+            // Resetear
+            document.getElementById('manNombre').value = '';
+            document.getElementById('manRendimiento').value = '';
+            document.getElementById('manPrecio').value = '';
+            document.getElementById('manCantidad').value = '';
+            document.getElementById('manCajasResult').innerText = '0';
+            document.getElementById('manTotalResult').innerText = 'S/ 0.00';
+            switchModoManual('m2'); // Empezar en m2
+        }
+
+        function switchModoManual(modo) {
+            modoManualActual = modo;
+            
+            // Botones visuales
+            document.getElementById('btnSwitchM2').className = (modo === 'm2' ? 'active' : '');
+            document.getElementById('btnSwitchUnd').className = (modo === 'unid' ? 'active' : '');
+
+            // Mostrar/Ocultar campos
+            if (modo === 'm2') {
+                document.getElementById('divManRendimiento').style.display = 'block';
+                document.getElementById('rowManCajas').style.display = 'flex';
+                document.getElementById('lblManPrecio').innerText = 'Precio por m²';
+                document.getElementById('lblManCantidad').innerText = 'Metros que pide el cliente:';
+                document.getElementById('manRendimiento').value = '1.44'; // Sugerencia
+            } else {
+                document.getElementById('divManRendimiento').style.display = 'none';
+                document.getElementById('rowManCajas').style.display = 'none';
+                document.getElementById('lblManPrecio').innerText = 'Precio Unitario';
+                document.getElementById('lblManCantidad').innerText = 'Cantidad (Unidades):';
+            }
+            calcManualLive();
+        }
+
+        function calcManualLive() {
+            let precio = parseFloat(document.getElementById('manPrecio').value) || 0;
+            let cantidad = parseFloat(document.getElementById('manCantidad').value) || 0;
+
+            if (modoManualActual === 'm2') {
+                let rend = parseFloat(document.getElementById('manRendimiento').value) || 0;
+                if (rend > 0 && cantidad > 0) {
+                    let cajas = Math.ceil(cantidad / rend);
+                    let metrajeReal = cajas * rend;
+                    let total = metrajeReal * precio;
+                    document.getElementById('manCajasResult').innerText = cajas + " Cajas";
+                    document.getElementById('manTotalResult').innerText = "S/ " + total.toFixed(2);
+                }
+            } else {
+                // Modo Unidad
+                let total = precio * cantidad;
+                document.getElementById('manTotalResult').innerText = "S/ " + total.toFixed(2);
+            }
+        }
+
+        function confirmarManual() {
+            let nombre = document.getElementById('manNombre').value || "Producto Manual";
+            let precio = parseFloat(document.getElementById('manPrecio').value);
+            let cantidad = parseFloat(document.getElementById('manCantidad').value);
+
+            if(!precio || !cantidad) return alert("Complete precio y cantidad.");
+
+            let prodManual = {
+                id: Date.now(),
+                nombre: nombre + " (Manual)",
+                precio: precio,
+                unidad: modoManualActual,
+                rendimiento: 1, // Default
+                img: 'imagenes/logo.jpg'
+            };
+
+            if (modoManualActual === 'm2') {
+                let rend = parseFloat(document.getElementById('manRendimiento').value);
+                if(!rend) return alert("Ingrese rendimiento por caja.");
+                prodManual.rendimiento = rend;
+                let cajas = Math.ceil(cantidad / rend);
+                agregarAlCarritoCalculado(prodManual, cajas);
+            } else {
+                agregarAlCarritoDirecto(prodManual, cantidad);
+            }
+            cerrarModal('modalManual');
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).style.display = 'none';
+            prodSeleccionado = null;
+        }
+
+        // --- CARRITO ---
+        function agregarAlCarritoDirecto(producto, cantidad) {
+            let existe = carrito.find(item => item.id === producto.id);
+            if (existe) {
+                existe.cantidad += cantidad;
+                existe.metrajeReal = existe.cantidad;
+                existe.subtotal = existe.cantidad * producto.precio;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    unidad: 'unid',
+                    cantidad: cantidad,
+                    rendimiento: 1,
+                    metrajeReal: cantidad,
+                    subtotal: cantidad * producto.precio
+                });
+            }
+            renderizarCarrito();
+        }
+
+        function agregarAlCarritoCalculado(producto, cajas) {
+            let existe = carrito.find(item => item.id === producto.id);
+            let metrajeReal = cajas * producto.rendimiento;
+            let subtotal = metrajeReal * producto.precio;
+
+            if (existe) {
+                existe.cantidad += cajas;
+                existe.metrajeReal += metrajeReal;
+                existe.subtotal += subtotal;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    unidad: 'm2',
+                    cantidad: cajas,
+                    rendimiento: producto.rendimiento,
+                    metrajeReal: metrajeReal,
+                    subtotal: subtotal
+                });
+            }
+            renderizarCarrito();
+        }
+
+        function borrarItem(id) {
+            carrito = carrito.filter(p => p.id !== id);
+            renderizarCarrito();
+        }
+
+        function renderizarCarrito() {
+            const container = document.getElementById('listaCarrito');
+            container.innerHTML = '';
+            let totalGlobal = 0;
+
+            if(carrito.length === 0) {
+                container.innerHTML = `<div style="text-align: center; color: #999; margin-top: 50px;"><i class="fa-solid fa-basket-shopping" style="font-size: 30px;"></i><p>Carrito vacío</p></div>`;
+            }
+
+            carrito.forEach(item => {
+                totalGlobal += item.subtotal;
+                let descripcionCant = (item.unidad === 'm2') 
+                    ? `<strong>${item.cantidad} Cajas</strong> <small>(${item.metrajeReal.toFixed(2)} m²)</small>`
+                    : `<strong>${item.cantidad} Unid.</strong>`;
+
+                container.innerHTML += `
+                    <div class="ticket-item">
+                        <div class="item-info">
+                            <h5>${item.nombre}</h5>
+                            <small>Unit: S/ ${item.precio.toFixed(2)}</small>
+                        </div>
+                        <div style="text-align:center; min-width:80px;">${descripcionCant}</div>
+                        <span class="item-price">S/ ${item.subtotal.toFixed(2)}</span>
+                        <i class="fa-solid fa-trash btn-remove" onclick="borrarItem(${item.id})"></i>
+                    </div>
+                `;
+            });
+            document.getElementById('lblTotal').innerText = `S/ ${totalGlobal.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>

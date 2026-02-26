@@ -1,0 +1,369 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<title>CASA DECOR J.S - Cotizador</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="imagenes/logo.jpg" /> 
+<link rel="stylesheet" type="text/css" href="css/estilo_decor.css" title="miEstilo" media="all" />
+<link href="css/bootstrap-3.3.4.css" rel="stylesheet" type="text/css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+    if (localStorage.getItem('usuarioLogueado') !== 'true') {
+        window.location.href = 'login.html';
+    }
+</script>
+
+<style>
+    /* 1. ARREGLO VISUAL LISTA DE PRODUCTOS (RECTA Y ELEGANTE) */
+    .producto-listado-item {
+        display: flex;
+        align-items: center;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 8px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        height: 85px; /* Altura fija para evitar deformes */
+        overflow: hidden;
+        transition: background 0.2s;
+    }
+    .producto-listado-item:hover {
+        background-color: #f2f7fb;
+        border-color: #122A51;
+    }
+    .thumb-lista-fix {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-right: 12px;
+        border: 1px solid #eee;
+        flex-shrink: 0;
+    }
+    .info-producto-box {
+        flex-grow: 1;
+        overflow: hidden;
+    }
+    .info-producto-box h5 {
+        margin: 0 0 4px 0;
+        font-size: 13px;
+        font-weight: bold;
+        color: #122A51;
+        white-space: nowrap;      
+        overflow: hidden;
+        text-overflow: ellipsis;  
+    }
+
+    /* 2. ARREGLO VISUAL TOTAL (ADIOS NARANJA) */
+    .total-final-tabla {
+        background-color: transparent !important; /* Quita fondo */
+        color: #122A51 !important; /* Texto Azul Oscuro */
+        font-weight: 800 !important;
+        font-size: 1.8em !important;
+        text-align: right !important;
+        border: none !important;
+        vertical-align: middle !important;
+        padding-right: 10px !important;
+    }
+    .etiqueta-total {
+        text-align: right;
+        vertical-align: middle !important;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #555;
+        border: none !important;
+    }
+
+    /* 3. INPUTS BLOQUEADOS GRISES */
+    input[readonly] {
+        background-color: #f9f9f9 !important;
+        border: 1px solid #ddd !important;
+        color: #555 !important;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+      <div style="display: inline-block; vertical-align: middle; margin-right: 15px;">
+        <img src="imagenes/logo.jpg" alt="Logo" style="height: 100px; width: auto; background-color: white; border-radius: 10px; padding: 5px;">
+      </div>
+      <div style="display: inline-block; vertical-align: middle; text-align: left;">
+          <h1 style="margin: 0; font-size: 3.5em; text-shadow: 2px 2px 4px #000;">CASA DECOR J.S</h1>
+          <p style="margin: 0; color: #FF8C00; font-weight: bold; font-size: 1.2em;">Expertos en Cerámicos, Porcelanatos y Acabados</p>
+      </div>
+  </div>
+  
+  <div id="carouselDecor" class="carousel slide" data-ride="carousel">
+    <ol class="carousel-indicators">
+      <li data-target="#carouselDecor" data-slide-to="0" class="active"></li>
+      <li data-target="#carouselDecor" data-slide-to="1"></li>
+      <li data-target="#carouselDecor" data-slide-to="2"></li>
+    </ol>
+    <div class="carousel-inner" role="listbox">
+      <div class="item active"><img src="imagenes/sala_moderna.jpg" alt="Sala" class="center-block" style="width:100%; height:450px; object-fit:cover;"></div>
+      <div class="item"><img src="imagenes/bano.jpg" alt="Baño" class="center-block" style="width:100%; height:450px; object-fit:cover;"></div>
+      <div class="item"><img src="imagenes/cocina.jpg" alt="Cocina" class="center-block" style="width:100%; height:450px; object-fit:cover;"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="navbar navbar-default"> 
+   <div class="navbar-header">
+     <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#menuPrincipal"><span class="sr-only">Navegación</span></button>
+     <a class="navbar-brand" href="index.html"><span class="glyphicon glyphicon-home"></span></a>
+   </div>
+  <div class="collapse navbar-collapse" id="menuPrincipal">
+    <ul class="nav navbar-nav"> 
+      <li><a href="index.html"><b>INICIO</b></a></li>
+      <li class="dropdown"> <a href="#" class="dropdown-toggle" data-toggle="dropdown"><b><span class="glyphicon glyphicon-th-large"></span> PRODUCTOS</b><span class="caret"></span></a>
+        <ul class="dropdown-menu">
+          <li><a href='porcelanatos.html'>Porcelanatos</a></li>
+          <li><a href='ceramicos.html'>Cerámicos</a></li>
+          <li role="separator" class="divider"></li>
+          <li><a href='pegamentos.html'>Pegamentos</a></li>
+          <li><a href='fraguas_crucetas.html'>Fraguas y Crucetas</a></li>
+        </ul>
+      </li>
+      <li><a href="pedidos.html"><b><span class="glyphicon glyphicon-shopping-cart"></span>Mis cotizaciones</b></a></li>
+      <li><a href="cotizaciones.html" onclick="verificarAcceso(event)"><b><span class="glyphicon glyphicon-edit"></span> COTIZAR</b></a></li>
+      
+      <li class="dropdown" style="float: right; border-left: 1px solid #e7e7e7;">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" style="color: #FF8C00; font-weight: bold;">
+              <span class="glyphicon glyphicon-user"></span> 
+              <span id="lblUsuarioActivo">Cuenta</span> 
+              <span class="caret"></span>
+          </a>
+          <ul class="dropdown-menu">
+              <li id="opcionLogin"><a href="login.html">Iniciar Sesión</a></li>
+              <li id="opcionLogout" style="display:none;"><a href="#" onclick="cerrarSesion()"><span class="glyphicon glyphicon-off"></span> Cerrar Sesión</a></li>
+          </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container main-container"> 
+  <div class="row">
+    
+    <div class="col-md-4 ocultar-en-foto">
+        <div class="panel panel-primary">
+            <div class="panel-heading" style="background-color: #122A51;">
+                <h3 class="panel-title"><span class="glyphicon glyphicon-search"></span> Catálogo de Productos</h3>
+            </div>
+            <div class="panel-body" style="height: 600px; overflow-y: auto;">
+                <input type="text" id="buscador" class="form-control" placeholder="Buscar piso, pegamento...">
+                <hr style="margin: 10px 0;">
+                <div class="lista-productos" id="listaProductos"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8" id="areaProforma" style="background: white; padding: 20px; border-radius: 5px;">
+        
+        <div class="factura-header">
+             <div class="row">
+                  <div class="col-xs-8">
+                      <div style="display: flex; align-items: center;">
+                          <img src="imagenes/logo.jpg" style="height: 70px; margin-right: 15px;">
+                          <div>
+                              <h3 style="margin:0; font-weight:bold; color:#122A51;">CASA DECOR J.S</h3>
+                              <p style="font-size: 12px; margin:0;">Av. Alfonso Ugarte 1020-A<br>Tel: (+51) 936-662-357<br>RUC: 10758469852</p>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="col-xs-4 text-right">
+                      <div style="border: 2px solid #122A51; padding: 5px; border-radius: 5px; display:inline-block;">
+                          <h4 style="margin:0; font-weight:bold;">PROFORMA</h4>
+                          <span style="color: #FF8C00; font-weight:bold;"># 000452</span>
+                      </div>
+                      <p style="margin-top: 5px; font-size:12px;">Fecha: <span id="fechaFactura"></span></p>
+                  </div>
+             </div>
+        </div>
+        <hr>
+
+        <div class="datos-cliente" style="margin-bottom: 15px;">
+            <div class="row">
+                <div class="col-md-8 col-xs-8">
+                    <label style="font-size:12px;">Cliente:</label>
+                    <input type="text" id="inputCliente" class="form-control input-sm" placeholder="Nombre del Cliente" readonly>
+                </div>
+                <div class="col-md-4 col-xs-4">
+                    <label style="font-size:12px;">DNI/RUC:</label>
+                    <input type="text" id="inputDNI" class="form-control input-sm" placeholder="---" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-default" style="border:none; box-shadow:none;">
+            <div class="panel-heading titulo-seccion-web" style="background-color: #f5f5f5;">
+                <h3 class="panel-title" style="font-weight: bold; color: #333;">Detalle de Cotización</h3>
+            </div>
+            <div class="panel-body" style="padding: 0;">
+                
+                <table class="table table-striped tabla-cotizacion" style="margin-top: 0;">
+                    <thead>
+                        <tr style="background:#fff; border-bottom:2px solid #eee;">
+                            <th width="10%">IMG</th>
+                            <th width="35%">DESCRIPCIÓN</th>
+                            <th width="10%">CANT.</th>
+                            <th width="15%">METRAJE</th>
+                            <th width="15%">PRECIO</th>
+                            <th width="15%">TOTAL</th>
+                            <th width="5%" class="ocultar-en-foto"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla">
+                        </tbody>
+                    <tfoot>
+                        <tr style="border-top: 2px solid #122A51;">
+                            <td colspan="5" class="etiqueta-total">TOTAL A PAGAR:</td>
+                            <td class="total-final-tabla"><span id="lblTotalTabla">S/ 0.00</span></td>
+                            <td class="ocultar-en-foto"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="row ocultar-en-foto" style="margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
+                    
+                    <div class="col-md-4 col-sm-4">
+                         <button class="btn btn-danger btn-block btn-lg" onclick="limpiarTodo()">
+                            <span class="glyphicon glyphicon-trash"></span> Borrar Todo
+                         </button>
+                    </div>
+
+                    <div class="col-md-4 col-sm-4">
+                        <button class="btn btn-primary btn-block btn-lg" onclick="descargarImagen()">
+                             <span class="glyphicon glyphicon-save"></span> Descargar
+                        </button>
+                    </div>
+
+                    <div class="col-md-4 col-sm-4">
+                        <button class="btn btn-success btn-block btn-lg" onclick="enviarWhatsapp()">
+                             <span class="glyphicon glyphicon-phone"></span> Enviar a WhatsApp
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+  </div> 
+</div>
+
+<footer>
+  <div class="container-fluid footer-content ocultar-en-foto">
+    <div class="col-md-4">
+      <h4>Contacto</h4>
+      <p>Av. Alfonso Ugarte 1020-A<br>(+51) 936-662-357</p>
+    </div>
+    <div class="col-md-4 text-center">
+      <p>&copy; 2025 CASA DECOR J.S</p>
+    </div>
+    <div class="col-md-4 text-right">
+      <p>Síguenos en Redes</p>
+    </div>
+  </div>
+</footer>
+
+<div class="modal fade" id="modalSeleccion" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: #122A51; color: white;">
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        <h4 class="modal-title" style="font-weight: bold;">Agregar Producto</h4>
+      </div>
+      <div class="modal-body text-center">
+          <img id="imgSeleccionadaModal" src="" style="max-height: 150px; width: auto; max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+          <h4 id="lblProductoModal" style="color: #122A51; font-weight:bold; margin-top: 0;"></h4>
+          <hr>
+          <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                  <label id="lblInputModal" style="margin:0;">Cantidad (Cajas):</label>
+                  <button type="button" class="btn btn-xs btn-info" id="btnCambiarModo" onclick="alternarModoCalculo()">
+                      <span class="glyphicon glyphicon-refresh"></span> Cambiar a m²
+                  </button>
+              </div>
+              <input type="number" id="txtCantidadModal" class="form-control input-lg text-center" value="1" min="1" oninput="calcularResumenModal()">
+              <small id="hintConversion" style="display: block; color: #666; margin-top: 5px;">Ingresa # de cajas</small>
+          </div>
+          <div style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-top: 15px;">
+              <div class="row">
+                  <div class="col-xs-6">
+                      <small style="color: #666;">Te llevarás:</small><br>
+                      <strong id="lblCajasReales" style="color: #122A51; font-size: 1.1em;">1 Cajas</strong>
+                  </div>
+                  <div class="col-xs-6">
+                      <small style="color: #666;">Total a Pagar:</small><br>
+                      <strong id="lblSubtotalModal" style="color: #FF8C00; font-size: 1.2em;">S/ 0.00</strong>
+                  </div>
+              </div>
+              <div style="border-top: 1px solid #ccc; margin-top: 5px; padding-top: 5px;">
+                  <small>Metraje Real Cubierto: <span id="lblMetrajeModal" style="font-weight:bold;">0.00 m²</span></small>
+              </div>
+          </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success" onclick="agregarAProforma()">
+            <span class="glyphicon glyphicon-plus"></span> Agregar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/jquery-1.11.2.min.js"></script>
+<script src="js/bootstrap-3.3.4.js"></script>
+<script src="js/cotizador.js"></script>
+<script src="js/seguridad_session.js"></script>
+<script src="js/chat.js"></script>
+
+<div id="chat-circle" class="btn btn-raised">
+    <div id="chat-overlay"></div>
+    <span class="glyphicon glyphicon-comment" style="font-size: 24px; color: white; margin-top: 12px;"></span>
+</div>
+
+<div class="chat-box">
+    <div class="chat-box-header">
+        <div class="chat-avatar">
+            <img src="imagenes/logo.jpg" alt="Admin" style="background:white; padding:2px;">
+        </div>
+        <div class="chat-info">
+            <span class="chat-title">Soporte CASA DECOR</span>
+            <span class="chat-status"><span class="status-dot"></span> En línea</span>
+        </div>
+        <span class="chat-box-toggle"><span class="glyphicon glyphicon-remove"></span></span>
+    </div>
+    <div class="chat-box-body" id="chat-box-body">
+        <div class="chat-logs">
+            <div class="chat-msg user">
+                <div class="cm-msg-text">
+                    ¡Hola! 👋 Bienvenido a Casa Decor J.S.<br>Soy tu asistente virtual.
+                </div>
+            </div>
+            <div class="chat-msg user">
+                <div class="cm-msg-button-container">
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('Quiero cotizar porcelanatos')">Cotizar Porcelanatos</button>
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('¿Dónde están ubicados?')">Ubicación de tienda</button>
+                    <button class="btn-quick-reply" onclick="enviarWhatsApp('Quiero hablar con un asesor')">Hablar con un humano</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="chat-input">
+        <form onsubmit="return enviarMensajeEscrito(event)">
+            <input type="text" id="chat-input" placeholder="Escribe tu consulta aquí..." />
+            <button type="submit" class="chat-submit" id="chat-submit"><span class="glyphicon glyphicon-send"></span></button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
